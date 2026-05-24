@@ -1,0 +1,7 @@
+.git
+.gitignore
+target
+.tmp
+.idea
+.vscode
+README.md

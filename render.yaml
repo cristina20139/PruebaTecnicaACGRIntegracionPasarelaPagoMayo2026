@@ -1,0 +1,47 @@
+services:
+  - name: acgr-predial-servlet
+    type: web
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./backend_v01_servlet/Dockerfile
+    dockerContext: ./backend_v01_servlet
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: render
+      - key: APP_NAME
+        value: acgr-predial-servlet
+      - key: APP_REQUIREMENT_ID
+        value: REQ-CF0F4263-8E00-4828-9E86-A17E7B70D09C
+      - key: APP_USECASE_ID
+        value: CU-001
+      - key: DB_DRIVER
+        value: org.postgresql.Driver
+      - key: DB_SCHEMA
+        value: tol
+      - key: DB_PROCEDURE_NAME
+        value: sp_consultar_estado_cuenta_predial
+      - key: DATABASE_URL
+        fromDatabase:
+          name: acgr-predial-db
+          property: connectionString
+      - key: DB_USER
+        fromDatabase:
+          name: acgr-predial-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: acgr-predial-db
+          property: password
+      - key: DB_NAME
+        fromDatabase:
+          name: acgr-predial-db
+          property: database
+
+databases:
+  - name: acgr-predial-db
+    plan: free
+    region: oregon
+    postgresMajorVersion: "17"
+    databaseName: predialdb

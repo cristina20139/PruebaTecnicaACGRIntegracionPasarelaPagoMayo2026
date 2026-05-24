@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prueba Tecnica - Integracion Pasarelas de Pago</title>
+  <meta name="description" content="Version HTML estatica de la prueba tecnica para desarrollador de integracion de pasarelas de pago.">
+  <style>
+    :root {
+      --bg: #f3ede4;
+      --bg-soft: #fffaf2;
+      --panel: rgba(255, 251, 244, 0.92);
+      --panel-strong: #fffdf9;
+      --text: #2e2720;
+      --muted: #685b4f;
+      --accent: #bb5a2a;
+      --accent-dark: #8b3d19;
+      --line: rgba(92, 72, 54, 0.16);
+      --shadow: 0 18px 48px rgba(74, 53, 38, 0.14);
+      --radius-lg: 28px;
+      --radius-md: 20px;
+      --radius-sm: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(221, 168, 93, 0.32), transparent 30%),
+        radial-gradient(circle at top right, rgba(187, 90, 42, 0.18), transparent 26%),
+        linear-gradient(180deg, #f8f2e7 0%, #efe4d6 100%);
+      font-family: "Cambria", "Georgia", serif;
+      line-height: 1.65;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.22) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.22) 1px, transparent 1px);
+      background-size: 24px 24px;
+      mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.42), transparent 92%);
+      opacity: 0.32;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .page {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 36px 0 64px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 38px;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      border-radius: var(--radius-lg);
+      background:
+        linear-gradient(145deg, rgba(255, 251, 244, 0.92), rgba(250, 241, 227, 0.94)),
+        var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -72px;
+      top: -72px;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(187, 90, 42, 0.2), rgba(187, 90, 42, 0));
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border: 1px solid rgba(187, 90, 42, 0.16);
+      border-radius: 999px;
+      background: rgba(255, 245, 236, 0.86);
+      color: var(--accent-dark);
+      font-family: "Franklin Gothic Medium", "Trebuchet MS", sans-serif;
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    h1,
+    h2,
+    h3 {
+      margin: 0;
+      font-family: "Franklin Gothic Medium", "Trebuchet MS", sans-serif;
+      line-height: 1.15;
+      letter-spacing: 0.01em;
+    }
+
+    h1 {
+      max-width: 12ch;
+      margin-top: 18px;
+      font-size: clamp(2.6rem, 4vw, 4.5rem);
+    }
+
+    .lead {
+      max-width: 64ch;
+      margin: 18px 0 0;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 26px;
+    }
+
+    .requirement-id {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 20px;
+      padding: 12px 16px;
+      border: 1px solid rgba(187, 90, 42, 0.16);
+      border-radius: var(--radius-sm);
+      background: rgba(255, 247, 239, 0.9);
+      font-family: "Franklin Gothic Medium", "Trebuchet MS", sans-serif;
+      color: var(--accent-dark);
+    }
+
+    .requirement-id code {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(187, 90, 42, 0.12);
+      color: var(--accent-dark);
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 0.92rem;
+    }
+
+    .use-case-ref {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 18px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(92, 72, 54, 0.12);
+      background: rgba(255, 255, 255, 0.72);
+      font-family: "Franklin Gothic Medium", "Trebuchet MS", sans-serif;
+      color: var(--text);
+    }
+
+    .use-case-ref code {
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: rgba(187, 90, 42, 0.12);
+      color: var(--accent-dark);
+      font-family: "Consolas", "Courier New", monospace;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 18px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-family: "Franklin Gothic Medium", "Trebuchet MS", sans-serif;
+      font-size: 0.95rem;
+      transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
+    }
+
+    .button:hover {
+      transform: translateY(-1px);
+    }
+
+    .button.primary {
+      background: var(--accent);
+      color: #fff7f1;
+      box-shadow: 0 12px 24px rgba(187, 90, 42, 0.22);
+    }
+
+    .button.secondary {
+      border: 1px solid rgba(92, 72, 54, 0.18);
+      background: rgba(255, 255, 255, 0.56);
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 28px;
+    }
+
+    .summary-card {
+      padding: 18px 20px;
+      border: 1px solid rgba(92, 72, 54, 0.1);
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.54);
+      backdrop-filter: blur(10px);
+    }
+
+    .summary-card strong {
+      display: block;
+      font-family: "Franklin Gothic Medium", "Trebuchet MS", sans-serif;
+      font-size: 0.88rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent-dark);
+    }
+
+    .summary-card span {
+      display: block;
+      margin-top: 8px;
+      color: var(--text);
+      font-size: 1rem;
+    }
+
+    .content {
+      display: grid;
+      gap: 18px;
+      margin-top: 26px;
+    }
+
+    .card {
+      padding: 28px;
+      border: 1px solid rgba(255, 255, 255, 0.52);
+      border-radius: var(--radius-lg);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+      margin-bottom: 18px;
+      font-size: clamp(1.5rem, 2.4vw, 2.05rem);
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .architecture {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      align-items: center;
+      gap: 14px;
+      margin-top: 20px;
+    }
+
+    .node {
+      position: relative;
+      padding: 18px 14px;
+      text-align: center;
+      border: 1px solid rgba(92, 72, 54, 0.14);
+      border-radius: var(--radius-md);
+      background: var(--panel-strong);
+      font-family: "Franklin Gothic Medium", "Trebuchet MS", sans-serif;
+      min-height: 84px;
+      display: grid;
+      place-items: center;
+    }
+
+    .node::after {
+      content: "→";
+      position: absolute;
+      right: -15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--accent);
+      font-size: 1.35rem;
+    }
+
+    .node:last-child::after {
+      content: "";
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .pane {
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.62);
+    }
+
+    .pane h3 {
+      margin-bottom: 12px;
+      font-size: 1.1rem;
+    }
+
+    ol,
+    ul {
+      margin: 0;
+      padding-left: 22px;
+    }
+
+    li + li {
+      margin-top: 10px;
+    }
+
+    .inline-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 0;
+      list-style: none;
+      margin-top: 16px;
+    }
+
+    .tag {
+      padding: 9px 12px;
+      border: 1px solid rgba(187, 90, 42, 0.14);
+      border-radius: 999px;
+      background: rgba(255, 244, 236, 0.82);
+      font-family: "Franklin Gothic Medium", "Trebuchet MS", sans-serif;
+      font-size: 0.95rem;
+    }
+
+    .code-box {
+      overflow-x: auto;
+      margin-top: 18px;
+      padding: 18px;
+      border: 1px solid rgba(33, 26, 21, 0.08);
+      border-radius: var(--radius-md);
+      background: #251d19;
+      color: #f6ede4;
+    }
+
+    pre {
+      margin: 0;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    .footnote {
+      margin-top: 24px;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .todo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    .todo-card {
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.62);
+    }
+
+    .todo-card h3 {
+      margin-bottom: 12px;
+      font-size: 1.08rem;
+    }
+
+    .todo-card p {
+      margin: 0 0 14px;
+      color: var(--muted);
+    }
+
+    .todo-card ol {
+      margin: 0;
+      padding-left: 22px;
+    }
+
+    .todo-card ol li + li {
+      margin-top: 8px;
+    }
+
+    .todo-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 7px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(187, 90, 42, 0.14);
+      background: rgba(255, 244, 236, 0.82);
+      color: var(--accent-dark);
+      font-family: "Franklin Gothic Medium", "Trebuchet MS", sans-serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 920px) {
+      .summary,
+      .grid-2,
+      .architecture,
+      .todo-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .node::after {
+        content: "↓";
+        top: auto;
+        bottom: -18px;
+        right: 50%;
+        transform: translateX(50%);
+      }
+
+      .node:last-child::after {
+        content: "";
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page {
+        width: min(100% - 20px, 1120px);
+        padding: 20px 0 40px;
+      }
+
+      .hero,
+      .card {
+        padding: 22px;
+      }
+
+      h1 {
+        max-width: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero" data-requirement-id="REQ-CF0F4263-8E00-4828-9E86-A17E7B70D09C">
+      <span class="eyebrow">Prueba tecnica • HTML estatico</span>
+      <h1>Integracion de pasarelas de pago</h1>
+      <p class="lead">
+        Documento transcrito desde el PDF original sobre la construccion de un modulo de consulta de estado de cuenta de Predial
+        dentro de la plataforma de Tramites en Linea (TOL).
+      </p>
+      <div class="requirement-id" aria-label="Identificador unico de requerimiento">
+        <span>Identificador unico de requerimiento</span>
+        <code>REQ-CF0F4263-8E00-4828-9E86-A17E7B70D09C</code>
+      </div>
+      <div class="hero-actions">
+        <a class="button primary" href="#contenido">Ver contenido</a>
+        <a class="button secondary" href="#pendientes">Ver pendientes</a>
+        <a class="button secondary" href="sql-script.html">Ver propuesta SQL</a>
+        <a class="button secondary" href="../PRUEBA TÉCNICA – DESARROLLADOR INTEGRACION PASARELAS DE PAGO.pdf">Abrir PDF original</a>
+      </div>
+      <div class="summary">
+        <article class="summary-card">
+          <strong>Requerimiento</strong>
+          <span>REQ-CF0F4263-8E00-4828-9E86-A17E7B70D09C</span>
+        </article>
+        <article class="summary-card">
+          <strong>Caso de uso principal</strong>
+          <span>CU-001 - Consulta de Estado de Cuenta de Predial</span>
+        </article>
+        <article class="summary-card">
+          <strong>Tecnologia base</strong>
+          <span>Java Servlet + WebService + Base de datos</span>
+        </article>
+        <article class="summary-card">
+          <strong>Entrega esperada</strong>
+          <span>Codigo fuente, script BD, properties y evidencias de prueba</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="content" id="contenido">
+      <article class="card">
+        <h2>1. Contexto</h2>
+        <p class="muted">
+          La plataforma de Tramites en Linea (TOL) permite a ciudadanos realizar consultas y pagos sobre modulos
+          como Predial, Industria y Comercio y Servicios Publicos.
+        </p>
+        <p class="muted">El sistema funciona bajo la siguiente arquitectura:</p>
+        <div class="architecture" aria-label="Arquitectura del sistema">
+          <div class="node">Usuario</div>
+          <div class="node">Servlet</div>
+          <div class="node">WebService</div>
+          <div class="node">BD (Procedimientos)</div>
+          <div class="node">Respuesta</div>
+        </div>
+      </article>
+
+      <article class="card">
+        <h2>2. Enunciado</h2>
+        <p class="muted">
+          Desarrollar un modulo de Consulta de Estado de Cuenta de Predial que permita implementar el siguiente flujo funcional:
+        </p>
+        <div class="use-case-ref" data-use-case-id="CU-001" aria-label="Caso de uso principal">
+          <code>CU-001</code>
+          <span>Consulta de Estado de Cuenta de Predial</span>
+        </div>
+        <div class="grid-2">
+          <section class="pane">
+            <h3>Entradas del usuario</h3>
+            <ul>
+              <li>Codigo catastral</li>
+              <li>Documento de identidad</li>
+            </ul>
+          </section>
+          <section class="pane">
+            <h3>Salida esperada</h3>
+            <ul>
+              <li>Nombre del contribuyente</li>
+              <li>Valor deuda</li>
+              <li>Estado: al dia o en mora</li>
+              <li>Respuesta final en formato JSON</li>
+            </ul>
+          </section>
+        </div>
+        <div class="pane" style="margin-top: 18px;">
+          <h3>Flujo funcional de CU-001</h3>
+          <ol>
+            <li>El usuario ingresa el codigo catastral y el documento de identidad.</li>
+            <li>El sistema valida la informacion.</li>
+            <li>Se consulta el estado de cuenta en la base de datos.</li>
+            <li>Se retorna la informacion del contribuyente y el estado de la deuda.</li>
+            <li>La respuesta se presenta en formato JSON.</li>
+          </ol>
+        </div>
+      </article>
+
+      <article class="card">
+        <h2>3. Requisitos Tecnicos</h2>
+        <div class="grid-2">
+          <section class="pane">
+            <h3>Backend</h3>
+            <ul>
+              <li>Java (Servlet)</li>
+              <li>Exponer un WebService REST o SOAP</li>
+              <li>Manejo de configuracion mediante archivo <code>.properties</code></li>
+              <li>Despliegue en Apache Tomcat</li>
+            </ul>
+          </section>
+          <section class="pane">
+            <h3>Base de Datos</h3>
+            <p class="muted">Puede usar PostgreSQL, Oracle o SQL Server.</p>
+            <ul>
+              <li>Crear la tabla <code>contribuyentes</code></li>
+              <li>Crear la tabla <code>estado_cuenta</code></li>
+              <li>Implementar un procedimiento almacenado</li>
+            </ul>
+            <p class="muted">
+              Propuesta navegable:
+              <a href="sql-script.html">script SQL de base de datos para CU-001</a>.
+            </p>
+          </section>
+        </div>
+        <ul class="inline-list" aria-label="Responsabilidades del procedimiento almacenado">
+          <li class="tag">Recibe codigo catastral</li>
+          <li class="tag">Retorna informacion del estado de cuenta</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h2>4. Requisitos Funcionales</h2>
+        <ul>
+          <li>Validar campos obligatorios.</li>
+          <li>Manejar errores como usuario no encontrado o datos invalidos.</li>
+          <li>Permitir configuracion de la conexion a BD via archivo <code>.properties</code>.</li>
+          <li>Realizar el llamado al procedimiento almacenado.</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h2>5. Requisitos No Funcionales</h2>
+        <ul>
+          <li>Codigo limpio y organizado.</li>
+          <li>Manejo de logs.</li>
+          <li>Separacion de capas: Controller/Servlet, Servicio y Acceso a datos.</li>
+          <li>Manejo de excepciones.</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h2>6. Opcional</h2>
+        <ul>
+          <li>Uso de patrones como DAO y Service.</li>
+          <li>Pruebas unitarias.</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h2>7. Entregables</h2>
+        <ul>
+          <li>Codigo fuente en Git.</li>
+          <li>Script de base de datos.</li>
+          <li>Archivo <code>.properties</code> de configuracion.</li>
+          <li>Evidencia de pruebas con Postman o <code>curl</code>.</li>
+        </ul>
+        <div class="code-box" aria-label="Ejemplo de respuesta JSON">
+          <pre><code>{
+  "codigoCatastral": "0102030405",
+  "documento": "1234567890",
+  "nombreContribuyente": "Nombre Apellido",
+  "valorDeuda": 250000,
+  "estado": "en mora"
+}</code></pre>
+        </div>
+        <p class="footnote">
+          El bloque JSON es un ejemplo visual para la pagina HTML. No reemplaza la especificacion tecnica original del PDF.
+        </p>
+      </article>
+
+      <article class="card" id="pendientes">
+        <h2>8. Estado Actual y Pendientes</h2>
+        <p class="muted">
+          A la fecha, ya existe una base funcional del backend con <code>Servlet</code>, estructura por capas,
+          script SQL y configuracion para <code>Render + Render Postgres</code>. Sin embargo, para cerrar la entrega
+          todavia se requieren los siguientes pasos operativos y de validacion.
+        </p>
+
+        <div class="todo-grid">
+          <section class="todo-card">
+            <span class="todo-badge">Pendiente critico</span>
+            <h3>Desplegar el backend en Render</h3>
+            <p>El proyecto ya tiene <code>render.yaml</code>, <code>Dockerfile</code> y backend en carpeta dedicada, pero falta crear la instancia real.</p>
+            <ol>
+              <li>Subir el repositorio a GitHub.</li>
+              <li>Crear un <code>Blueprint</code> en Render usando el archivo <code>render.yaml</code>.</li>
+              <li>Confirmar que Render cree un <code>Web Service</code> Docker y una base PostgreSQL.</li>
+              <li>Verificar que el servicio quede escuchando correctamente mediante el health check <code>/health</code>.</li>
+            </ol>
+          </section>
+
+          <section class="todo-card">
+            <span class="todo-badge">Pendiente critico</span>
+            <h3>Inicializar Render Postgres</h3>
+            <p>La logica JDBC ya esta conectada, pero necesita una base real con el esquema y procedimiento cargados.</p>
+            <ol>
+              <li>Abrir la base PostgreSQL creada por Render.</li>
+              <li>Ejecutar el script <code>backend_v01_servlet/database/postgresql/001_init_predial.sql</code>.</li>
+              <li>Confirmar que existan el schema <code>tol</code>, las tablas y el procedimiento <code>sp_consultar_estado_cuenta_predial</code>.</li>
+              <li>Validar que las variables <code>DATABASE_URL</code>, <code>DB_USER</code> y <code>DB_PASSWORD</code> queden inyectadas al servicio.</li>
+            </ol>
+          </section>
+
+          <section class="todo-card">
+            <span class="todo-badge">Pendiente critico</span>
+            <h3>Validar el caso de uso CU-001 end-to-end</h3>
+            <p>La implementacion ya consulta PostgreSQL, pero todavia falta probarla en una instancia desplegada.</p>
+            <ol>
+              <li>Probar <code>GET /health</code> para confirmar que el servicio este en linea.</li>
+              <li>Probar <code>GET /api/predial/estado-cuenta?codigoCatastral=0102030405&amp;documento=1234567890</code>.</li>
+              <li>Comprobar que la respuesta devuelva nombre, valor deuda y estado.</li>
+              <li>Validar tambien escenarios de error: parametros faltantes y contribuyente no encontrado.</li>
+            </ol>
+          </section>
+
+          <section class="todo-card">
+            <span class="todo-badge">Pendiente critico</span>
+            <h3>Generar evidencias de entrega</h3>
+            <p>El enunciado exige evidencia de pruebas y codigo en Git; eso aun no esta documentado como resultado final.</p>
+            <ol>
+              <li>Tomar evidencia de consumo con <code>Postman</code> o <code>curl</code>.</li>
+              <li>Guardar capturas o respuestas de prueba para anexarlas a la entrega.</li>
+              <li>Realizar commit y push del codigo fuente al repositorio Git.</li>
+              <li>Confirmar que el backend y la documentacion queden versionados.</li>
+            </ol>
+          </section>
+
+          <section class="todo-card">
+            <span class="todo-badge">Pendiente recomendable</span>
+            <h3>Agregar logs reales</h3>
+            <p>El requisito no funcional pide manejo de logs y hoy la base esta enfocada en la funcionalidad principal.</p>
+            <ol>
+              <li>Incorporar un logger en servlets y capa de servicio.</li>
+              <li>Registrar inicio de consulta, errores funcionales y errores de base de datos.</li>
+              <li>Evitar exponer credenciales o informacion sensible en logs.</li>
+            </ol>
+          </section>
+
+          <section class="todo-card">
+            <span class="todo-badge">Pendiente recomendable</span>
+            <h3>Agregar pruebas automatizadas</h3>
+            <p>Las pruebas unitarias eran opcionales, pero fortalecen mucho la entrega frente al evaluador.</p>
+            <ol>
+              <li>Crear carpeta <code>src/test</code> en el backend.</li>
+              <li>Agregar al menos pruebas para validaciones y mapeo de errores.</li>
+              <li>Si es posible, incluir una prueba de integracion para la consulta del procedimiento.</li>
+            </ol>
+          </section>
+
+          <section class="todo-card">
+            <span class="todo-badge">Pendiente recomendable</span>
+            <h3>Automatizar carga de base de datos</h3>
+            <p>Actualmente el script SQL se ejecuta manualmente; eso sirve para la prueba, pero puede mejorar.</p>
+            <ol>
+              <li>Decidir si se dejara como paso manual o si se incorporara una estrategia de migraciones.</li>
+              <li>En caso de automatizar, usar una herramienta de migracion o un paso controlado de inicializacion.</li>
+              <li>Documentar claramente cual enfoque se adopto para el evaluador.</li>
+            </ol>
+          </section>
+
+          <section class="todo-card">
+            <span class="todo-badge">Pendiente opcional</span>
+            <h3>Frontend minimo de consulta</h3>
+            <p>No es obligatorio segun el enunciado, pero puede mejorar la presentacion de la solucion.</p>
+            <ol>
+              <li>Crear un formulario HTML simple para <code>codigo catastral</code> y <code>documento</code>.</li>
+              <li>Consumir el endpoint del servlet y mostrar la respuesta JSON o una vista amigable.</li>
+              <li>Usarlo como evidencia adicional en la demostracion.</li>
+            </ol>
+          </section>
+        </div>
+
+        <p class="footnote">
+          La prioridad para cerrar la prueba es: desplegar en Render, ejecutar el SQL, validar CU-001 y generar evidencia de pruebas.
+        </p>
+      </article>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guia Render PostgreSQL</title>
+  <style>
+    :root {
+      --bg: #f6f1e8;
+      --panel: rgba(255, 253, 249, 0.96);
+      --panel-soft: rgba(255, 255, 255, 0.72);
+      --text: #2b241d;
+      --muted: #67594d;
+      --accent: #b55a2b;
+      --line: rgba(70, 53, 38, 0.12);
+      --shadow: 0 16px 40px rgba(73, 54, 39, 0.1);
+      --radius-lg: 24px;
+      --radius-md: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(181, 90, 43, 0.12), transparent 30%),
+        linear-gradient(180deg, #f8f3ea, #efe4d5);
+    }
+
+    main {
+      width: min(1040px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 40px 0 64px;
+    }
+
+    .hero,
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      padding: 32px;
+    }
+
+    .card {
+      margin-top: 18px;
+      padding: 26px;
+    }
+
+    .eyebrow,
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(181, 90, 43, 0.12);
+      color: var(--accent);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    h1,
+    h2,
+    h3 {
+      margin: 0;
+      line-height: 1.1;
+    }
+
+    h1 {
+      margin-top: 16px;
+      font-size: clamp(2.2rem, 4vw, 4rem);
+    }
+
+    h2 {
+      margin-bottom: 14px;
+      font-size: 1.45rem;
+    }
+
+    h3 {
+      margin-bottom: 10px;
+      font-size: 1.05rem;
+    }
+
+    p,
+    li {
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    ol,
+    ul {
+      margin: 0;
+      padding-left: 22px;
+    }
+
+    li + li {
+      margin-top: 8px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .pane {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--panel-soft);
+    }
+
+    .code-box {
+      padding: 16px;
+      border-radius: 16px;
+      background: #241d19;
+      color: #f6efe6;
+      overflow: auto;
+    }
+
+    code,
+    pre {
+      font-family: Consolas, monospace;
+    }
+
+    pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.55;
+    }
+
+    .step-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .step {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--panel-soft);
+    }
+
+    .step strong {
+      display: inline-block;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .shot {
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--panel-soft);
+    }
+
+    .shot img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: #ffffff;
+    }
+
+    .shot p {
+      margin: 12px 0 0;
+    }
+
+    .source-note {
+      margin-top: 14px;
+      font-size: 0.95rem;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    @media (max-width: 820px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .gallery {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="hero">
+      <span class="eyebrow">🚀 Render + PostgreSQL</span>
+      <h1>Guia para parametrizar el despliegue ✨</h1>
+      <p>
+        Esta pagina resume el paso a paso para desplegar el backend <strong>backend_v01_servlet</strong>
+        en Render usando una base <strong>Render Postgres</strong>, con los parametros ya preparados para
+        el caso de uso <strong>CU-001</strong>. Incluye emojis para lectura rapida y, donde fue posible,
+        pantallazos oficiales de Render integrados localmente.
+      </p>
+      <div class="chips">
+        <span class="chip">🧾 REQ-CF0F4263-8E00-4828-9E86-A17E7B70D09C</span>
+        <span class="chip">🧩 CU-001</span>
+        <span class="chip">🐳 Tomcat + Docker</span>
+      </div>
+      <p style="margin-top: 18px;">
+        <a href="./index.html">⬅️ Volver al index</a>
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>⚡ Resumen rapido</h2>
+      <div class="grid">
+        <div class="pane">
+          <h3>📁 Archivos clave</h3>
+          <ul>
+            <li><code>render.yaml</code></li>
+            <li><code>backend_v01_servlet/Dockerfile</code></li>
+            <li><code>backend_v01_servlet/database/postgresql/001_init_predial.sql</code></li>
+            <li><code>backend_v01_servlet/src/main/resources/application.properties</code></li>
+          </ul>
+        </div>
+        <div class="pane">
+          <h3>🏗️ Recursos que creara Render</h3>
+          <ul>
+            <li>1 Web Service Docker</li>
+            <li>1 base PostgreSQL administrada</li>
+            <li>Variables de conexion inyectadas automaticamente</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>🎛️ Parametros que puedes cambiar</h2>
+      <div class="grid">
+        <div class="pane">
+          <h3>📝 En render.yaml</h3>
+          <ul>
+            <li><code>services[0].name</code></li>
+            <li><code>databases[0].name</code></li>
+            <li><code>databases[0].databaseName</code></li>
+            <li><code>region</code></li>
+          </ul>
+        </div>
+        <div class="pane">
+          <h3>🔐 En variables de entorno</h3>
+          <ul>
+            <li><code>APP_REQUIREMENT_ID</code></li>
+            <li><code>APP_USECASE_ID</code></li>
+            <li><code>DB_SCHEMA</code></li>
+            <li><code>DB_PROCEDURE_NAME</code></li>
+            <li><code>DB_SSL_MODE</code> solo si tu conexion externa lo requiere</li>
+          </ul>
+        </div>
+      </div>
+      <div class="code-box" style="margin-top: 16px;">
+        <pre>APP_ENV=render
+APP_NAME=acgr-predial-servlet
+APP_REQUIREMENT_ID=REQ-CF0F4263-8E00-4828-9E86-A17E7B70D09C
+APP_USECASE_ID=CU-001
+DB_DRIVER=org.postgresql.Driver
+DB_SCHEMA=tol
+DB_PROCEDURE_NAME=sp_consultar_estado_cuenta_predial
+DATABASE_URL=inyectado por Render
+DB_USER=inyectado por Render
+DB_PASSWORD=inyectado por Render
+DB_NAME=inyectado por Render</pre>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>🧭 Paso a paso</h2>
+      <div class="step-list">
+        <article class="step">
+          <strong>1. 📤 Subir el repositorio a GitHub</strong>
+          <p>Confirma que <code>render.yaml</code> esta en la raiz y que la carpeta <code>backend_v01_servlet</code> contiene <code>pom.xml</code>, <code>Dockerfile</code> y <code>src</code>.</p>
+        </article>
+        <article class="step">
+          <strong>2. 🧱 Crear el Blueprint en Render</strong>
+          <p>Entra a Render, selecciona <code>New +</code>, luego <code>Blueprint</code>, conecta el repositorio y confirma la lectura de <code>render.yaml</code>.</p>
+        </article>
+        <article class="step">
+          <strong>3. ✅ Confirmar recursos</strong>
+          <p>Render debe crear un <code>Web Service</code> Docker y una base <code>PostgreSQL</code> administrada en la misma region.</p>
+        </article>
+        <article class="step">
+          <strong>4. 🔎 Revisar variables del servicio</strong>
+          <p>Verifica que Render haya inyectado <code>DATABASE_URL</code>, <code>DB_USER</code>, <code>DB_PASSWORD</code> y <code>DB_NAME</code>. Las demas variables ya vienen definidas en el blueprint.</p>
+        </article>
+        <article class="step">
+          <strong>5. ⏳ Esperar el deploy</strong>
+          <p>Confirma que el build termine bien, que Tomcat arranque y que el health check <code>/health</code> quede en estado sano.</p>
+        </article>
+        <article class="step">
+          <strong>6. 🗃️ Ejecutar el SQL</strong>
+          <p>Ejecuta <code>backend_v01_servlet/database/postgresql/001_init_predial.sql</code> en Render Postgres usando <code>psql</code>, <code>DBeaver</code> o tu cliente preferido.</p>
+        </article>
+        <article class="step">
+          <strong>7. 🧪 Validar endpoints</strong>
+          <p>Prueba <code>/health</code> y luego <code>/api/predial/estado-cuenta?codigoCatastral=0102030405&amp;documento=1234567890</code>.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>🖼️ Pantallazos oficiales de Render</h2>
+      <div class="gallery">
+        <article class="shot">
+          <img src="./assets/render/new-blueprint.png" alt="Captura oficial de Render creando un Blueprint">
+          <p><strong>🧱 Crear Blueprint</strong><br>Vista oficial de Render al entrar por <code>New &gt; Blueprint</code>.<br><a href="https://render.com/docs/infrastructure-as-code">Fuente oficial</a></p>
+        </article>
+        <article class="shot">
+          <img src="./assets/render/blueprint-provisioning.png" alt="Captura oficial de Render mostrando provisioning del Blueprint">
+          <p><strong>🚚 Provisioning</strong><br>Estado de aprovisionamiento del Blueprint mientras Render crea los recursos.<br><a href="https://render.com/docs/infrastructure-as-code">Fuente oficial</a></p>
+        </article>
+        <article class="shot">
+          <img src="./assets/render/new-postgresql.png" alt="Captura oficial del formulario de creación de Render Postgres">
+          <p><strong>🗄️ Crear Postgres</strong><br>Formulario oficial de Render para crear la base PostgreSQL administrada.<br><a href="https://render.com/docs/databases">Fuente oficial</a></p>
+        </article>
+        <article class="shot">
+          <img src="./assets/render/pg-connect-menu.png" alt="Captura oficial del menú Connect de Render Postgres">
+          <p><strong>🔌 Connect menu</strong><br>Menú oficial desde el que Render expone los detalles de conexión.<br><a href="https://render.com/docs/databases">Fuente oficial</a></p>
+        </article>
+        <article class="shot">
+          <img src="./assets/render/postgresql-connection-details.png" alt="Captura oficial de los detalles internos de conexión de Render Postgres">
+          <p><strong>🏠 Conexion interna</strong><br>Detalles privados de conexión que más te conviene usar desde el Web Service en Render.<br><a href="https://render.com/docs/databases">Fuente oficial</a></p>
+        </article>
+        <article class="shot">
+          <img src="./assets/render/postgresql-external-connections.png" alt="Captura oficial de los detalles externos de conexión de Render Postgres">
+          <p><strong>🌍 Conexion externa</strong><br>Vista oficial del acceso público, útil si vas a cargar el SQL con un cliente externo.<br><a href="https://render.com/docs/databases">Fuente oficial</a></p>
+        </article>
+      </div>
+      <p class="source-note">
+        Estas imagenes fueron descargadas desde la documentacion oficial de Render para que esta pagina funcione tambien desde <code>file:///</code>.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>🧪 Script y datos de prueba</h2>
+      <div class="grid">
+        <div class="pane">
+          <h3>📦 El script crea</h3>
+          <ul>
+            <li>schema <code>tol</code></li>
+            <li>tabla <code>contribuyentes</code></li>
+            <li>tabla <code>estado_cuenta</code></li>
+            <li>datos semilla</li>
+            <li>procedimiento <code>tol.sp_consultar_estado_cuenta_predial</code></li>
+          </ul>
+        </div>
+        <div class="pane">
+          <h3>🧾 Datos para probar CU-001</h3>
+          <ul>
+            <li><code>codigoCatastral = 0102030405</code></li>
+            <li><code>documento = 1234567890</code></li>
+            <li><code>nombre = Carlos Andres Garcia</code></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>✅ Validaciones esperadas</h2>
+      <div class="grid">
+        <div class="pane">
+          <h3>💓 Health check</h3>
+          <div class="code-box">
+            <pre>{
+  "status": "UP",
+  "service": "acgr-predial-servlet",
+  "environment": "render",
+  "requirementId": "REQ-CF0F4263-8E00-4828-9E86-A17E7B70D09C",
+  "useCaseId": "CU-001",
+  "databaseConfigured": true,
+  "databaseSchema": "tol",
+  "procedureName": "sp_consultar_estado_cuenta_predial"
+}</pre>
+          </div>
+        </div>
+        <div class="pane">
+          <h3>🔍 Consulta CU-001</h3>
+          <div class="code-box">
+            <pre>{
+  "requirementId": "REQ-CF0F4263-8E00-4828-9E86-A17E7B70D09C",
+  "useCaseId": "CU-001",
+  "codigoCatastral": "0102030405",
+  "documento": "1234567890",
+  "nombreContribuyente": "Carlos Andres Garcia",
+  "valorDeuda": 1800000.00,
+  "estado": "EN MORA"
+}</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>🛠️ Si algo falla</h2>
+      <ol>
+        <li>Verifica que el Web Service y la base esten en la misma region.</li>
+        <li>Confirma que <code>render.yaml</code> sigue apuntando a <code>backend_v01_servlet/Dockerfile</code>.</li>
+        <li>Asegura que el script SQL se haya ejecutado completo.</li>
+        <li>Comprueba que existan el schema <code>tol</code> y el procedimiento <code>sp_consultar_estado_cuenta_predial</code>.</li>
+        <li>Revisa que <code>DATABASE_URL</code>, <code>DB_USER</code> y <code>DB_PASSWORD</code> esten presentes en Render.</li>
+        <li>Consulta los logs del servicio en Render.</li>
+      </ol>
+    </section>
+  </main>
+</body>
+</html>

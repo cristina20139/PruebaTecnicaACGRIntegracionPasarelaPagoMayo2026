@@ -1,0 +1,138 @@
+PASOS PARA PARAMETRIZAR RENDER POSTGRESQL
+Proyecto: backend_v01_servlet
+Fecha de referencia: 2026-05-22
+
+1. Subir el repositorio a GitHub
+   - Verifica que el archivo render.yaml este en la raiz del repositorio.
+   - Verifica que la carpeta backend_v01_servlet exista con pom.xml, Dockerfile y src.
+
+2. Revisar parametros antes del deploy
+   Archivo: E:\PruebaTecnicaACGRIntegracionPasarelaPagoMayo2026\render.yaml
+
+   Puedes cambiar estos valores si lo necesitas:
+   - services[0].name
+   - databases[0].name
+   - databases[0].databaseName
+   - region
+
+   Valores actuales:
+   - service name: acgr-predial-servlet
+   - database name interno de Render: acgr-predial-db
+   - databaseName PostgreSQL: predialdb
+   - region: oregon
+
+3. Crear el Blueprint en Render
+   - Entrar a Render
+   - New +
+   - Blueprint
+   - Conectar el repositorio GitHub
+   - Seleccionar la rama correspondiente
+   - Confirmar la lectura de render.yaml
+
+4. Confirmar que Render cree estos recursos
+   - 1 Web Service tipo Docker
+   - 1 base de datos PostgreSQL administrada
+
+5. Revisar variables de entorno del Web Service
+   Render debe inyectar automaticamente:
+   - DATABASE_URL
+   - DB_USER
+   - DB_PASSWORD
+   - DB_NAME
+
+   El blueprint ya deja definidas estas variables:
+   - APP_ENV=render
+   - APP_NAME=acgr-predial-servlet
+   - APP_REQUIREMENT_ID=REQ-CF0F4263-8E00-4828-9E86-A17E7B70D09C
+   - APP_USECASE_ID=CU-001
+   - DB_DRIVER=org.postgresql.Driver
+   - DB_SCHEMA=tol
+   - DB_PROCEDURE_NAME=sp_consultar_estado_cuenta_predial
+
+   Variables opcionales que solo debes tocar si quieres personalizar:
+   - APP_REQUIREMENT_ID
+   - APP_USECASE_ID
+   - DB_SCHEMA
+   - DB_PROCEDURE_NAME
+   - DB_SSL_MODE
+
+   Nota:
+   - DB_SSL_MODE normalmente no hace falta cuando el servicio y la base viven dentro de Render y usan la URL interna.
+   - Si algun dia conectas desde fuera de Render y tu cliente lo pide, puedes probar con:
+     DB_SSL_MODE=require
+
+6. Esperar a que termine el deploy del Web Service
+   Cuando termine, validar:
+   - que el build no falle
+   - que Tomcat arranque
+   - que el health check /health quede en estado sano
+
+7. Ejecutar el script SQL en Render Postgres
+   Archivo a ejecutar:
+   E:\PruebaTecnicaACGRIntegracionPasarelaPagoMayo2026\backend_v01_servlet\database\postgresql\001_init_predial.sql
+
+   Ese script crea:
+   - schema tol
+   - tabla contribuyentes
+   - tabla estado_cuenta
+   - datos semilla
+   - procedimiento tol.sp_consultar_estado_cuenta_predial
+
+8. Como ejecutar el SQL
+   Opcion A:
+   - Abrir la base PostgreSQL en Render
+   - Copiar la URL o abrir el acceso de conexion
+   - Ejecutar el script usando un cliente SQL externo como DBeaver, pgAdmin o psql
+
+   Opcion B:
+   - Usar el comando psql que Render muestra en la conexion de la base
+   - Pegar el contenido del script o ejecutarlo por archivo
+
+9. Validar el endpoint de salud
+   GET /health
+
+   Debe responder algo similar a:
+   {
+     "status":"UP",
+     "service":"acgr-predial-servlet",
+     "environment":"render",
+     "requirementId":"REQ-CF0F4263-8E00-4828-9E86-A17E7B70D09C",
+     "useCaseId":"CU-001",
+     "databaseConfigured":true,
+     "databaseSchema":"tol",
+     "procedureName":"sp_consultar_estado_cuenta_predial"
+   }
+
+10. Validar el caso de uso CU-001
+   Endpoint:
+   GET /api/predial/estado-cuenta?codigoCatastral=0102030405&documento=1234567890
+
+   Debe consultar PostgreSQL y devolver JSON con:
+   - requirementId
+   - useCaseId
+   - codigoCatastral
+   - documento
+   - nombreContribuyente
+   - valorDeuda
+   - estado
+
+11. Datos de prueba ya incluidos por el script
+   - codigoCatastral: 0102030405
+   - documento: 1234567890
+   - nombre: Carlos Andres Garcia
+
+12. Si algo falla, revisar en este orden
+   - que el Web Service y la base esten en la misma region
+   - que render.yaml siga apuntando a backend_v01_servlet/Dockerfile
+   - que el script SQL se haya ejecutado completo
+   - que exista el schema tol
+   - que exista el procedimiento sp_consultar_estado_cuenta_predial
+   - que DATABASE_URL, DB_USER y DB_PASSWORD esten presentes en Render
+   - logs del servicio en Render
+
+13. Archivos importantes
+   - E:\PruebaTecnicaACGRIntegracionPasarelaPagoMayo2026\render.yaml
+   - E:\PruebaTecnicaACGRIntegracionPasarelaPagoMayo2026\backend_v01_servlet\Dockerfile
+   - E:\PruebaTecnicaACGRIntegracionPasarelaPagoMayo2026\backend_v01_servlet\src\main\resources\application.properties
+   - E:\PruebaTecnicaACGRIntegracionPasarelaPagoMayo2026\backend_v01_servlet\database\postgresql\001_init_predial.sql
+   - E:\PruebaTecnicaACGRIntegracionPasarelaPagoMayo2026\backend_v01_servlet\src\main\java\com\acgr\predial\web\PredialStatusServlet.java
